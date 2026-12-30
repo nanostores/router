@@ -16,7 +16,9 @@ export function createRouter(routes, opts = {}) {
       .replace(/\/\\:(\w+)\\\?/g, '(?:/(?<$1>(?<=/)[^/]+))?')
       .replace(/\/\\:(\w+)/g, '/(?<$1>[^/]+)')
 
-    return [name, RegExp('^' + regexp + '$', 'i'), null, pattern]
+    let re = RegExp('^' + regexp + '$', 'i')
+    if (re.test('')) re = RegExp('^(?:/|' + regexp + ')$', 'i')
+    return [name, re, null, pattern]
   })
 
   let prev
@@ -135,7 +137,7 @@ export function getPagePath(router, name, params, search) {
         return ''
       }
     })
-    .replace(/\/:\w+/g, i => '/' + encodeURIComponent(params[i.slice(2)]))
+    .replace(/\/:\w+/g, i => '/' + encodeURIComponent(params[i.slice(2)])) || '/'
     : route[3](params)
   if (search) {
     let postfix = '' + new URLSearchParams(search)

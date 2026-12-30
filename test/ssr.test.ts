@@ -36,3 +36,17 @@ test('opens custom page', () => {
     search: { q: '2' }
   })
 })
+
+test('matches root-level optional parameters in SSR', () => {
+  let rootRouter = createRouter({
+    root: '/:lang?'
+  })
+  deepStrictEqual(rootRouter.get(), {
+    hash: '',
+    params: { lang: '' },
+    path: '/',
+    route: 'root',
+    search: {}
+  })
+  cleanStores(rootRouter)
+})
