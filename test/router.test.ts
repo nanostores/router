@@ -835,3 +835,100 @@ test('allows to navigate again after onSet abort', () => {
   equal(location.href, 'http://localhost/posts/guides/10')
   deepStrictEqual(events, ['/posts/guides/10'])
 })
+
+test('supports root-level optional parameters', () => {
+  let rootRouter = createRouter({
+    root: '/:lang?/:page?'
+  })
+
+  try {
+    changePath('/')
+    listen(rootRouter)
+    deepStrictEqual(rootRouter.get(), {
+      hash: '',
+      params: {
+        lang: '',
+        page: ''
+      },
+      path: '/',
+      route: 'root',
+      search: {}
+    })
+
+    changePath('/en')
+    deepStrictEqual(rootRouter.get(), {
+      hash: '',
+      params: {
+        lang: 'en',
+        page: ''
+      },
+      path: '/en',
+      route: 'root',
+      search: {}
+    })
+
+    changePath('/en/about')
+    deepStrictEqual(rootRouter.get(), {
+      hash: '',
+      params: {
+        lang: 'en',
+        page: 'about'
+      },
+      path: '/en/about',
+      route: 'root',
+      search: {}
+    })
+
+    changePath('/en//')
+    deepStrictEqual(rootRouter.get(), undefined)
+
+    changePath('/en/about/extra')
+    deepStrictEqual(rootRouter.get(), undefined)
+
+    equal(getPagePath(rootRouter, 'root'), '/')
+    equal(getPagePath(rootRouter, 'root', {}), '/')
+    equal(getPagePath(rootRouter, 'root', {}, { a: '1' }), '/?a=1')
+    equal(getPagePath(rootRouter, 'root', { lang: 0 }), '/0')
+    equal(
+      getPagePath(rootRouter, 'root', { lang: 'en', page: 'about' }),
+      '/en/about'
+    )
+
+    openPage(rootRouter, 'root')
+    equal(location.href, 'http://localhost/')
+    deepStrictEqual(rootRouter.get(), {
+      hash: '',
+      params: {
+        lang: '',
+        page: ''
+      },
+      path: '/',
+      route: 'root',
+      search: {}
+    })
+  } finally {
+    cleanStores(rootRouter)
+  }
+})
+
+test('does not match root when a required segment follows an optional one', () => {
+  otherRouter = createRouter({
+    mixed: '/:id?/:tab'
+  })
+
+  changePath('/')
+  listen(otherRouter)
+  deepStrictEqual(otherRouter.get(), undefined)
+
+  changePath('/settings')
+  deepStrictEqual(otherRouter.get(), {
+    hash: '',
+    params: {
+      id: '',
+      tab: 'settings'
+    },
+    path: '/settings',
+    route: 'mixed',
+    search: {}
+  })
+})
